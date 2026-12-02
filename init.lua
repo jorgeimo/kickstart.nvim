@@ -744,23 +744,28 @@ do
     -- But for many setups, the LSP (`rust_analyzer`) will work just fine
     -- rust_analyzer = {},
     --
-    basedpyright = {
-      cmd = { "basedpyright-langserver", "--stdio" },
-      filetypes = {'python'},
-      root_markers = { 'pyproject.toml', 'pyrightconfig.json', 'manage.py', '.git' },
-      settings = {
-        basedpyright = {
-          analysis = {
-            autoSearchPaths = true,
-            useLibraryCodeForTypes = true,
-            diagnosticMode = 'openFilesOnly',
-            diagnosticSeverityOverrides = {
-              reportMissingTypeStubs = false,
-            }
-          },
-        },
-      },
-    },
+    -- Python type checking + language server (Astral's ty).
+    -- Picks up the project's .venv automatically; configure via [tool.ty] in pyproject.toml or ty.toml.
+    ty = {},
+
+    -- Previous Python setup: uncomment (and comment out ty above) to switch back.
+    -- basedpyright = {
+    --   cmd = { "basedpyright-langserver", "--stdio" },
+    --   filetypes = {'python'},
+    --   root_markers = { 'pyproject.toml', 'pyrightconfig.json', 'manage.py', '.git' },
+    --   settings = {
+    --     basedpyright = {
+    --       analysis = {
+    --         autoSearchPaths = true,
+    --         useLibraryCodeForTypes = true,
+    --         diagnosticMode = 'openFilesOnly',
+    --         diagnosticSeverityOverrides = {
+    --           reportMissingTypeStubs = false,
+    --         }
+    --       },
+    --     },
+    --   },
+    -- },
 
     djls = {
       cmd = { "djls", "serve" },
@@ -815,7 +820,10 @@ do
 
   -- Translates between nvim-lspconfig server names and mason.nvim package names (e.g. lua_ls <-> lua-language-server)
   require('mason-lspconfig').setup {
-    automatic_enable = true, -- Change this to true if you want to automatically enable servers that are installed manually (e.g. via :Mason / :MasonInstall)
+    -- Automatically enable servers installed via :Mason / :MasonInstall, except:
+    --   basedpyright: replaced by ty (still installed, kept for switching back)
+    --   ruff: used as a linter (nvim-lint) and formatter (conform), not as an LSP, to avoid duplicate diagnostics
+    automatic_enable = { exclude = { 'basedpyright', 'ruff' } },
   }
 
   -- Ensure the servers and tools above are installed
@@ -825,7 +833,10 @@ do
   --    :Mason
   --
   -- You can press `g?` for help in this menu.
-  local ensure_installed = vim.tbl_keys(servers or {})
+  -- Servers installed outside Mason (found on $PATH instead)
+  --   ty: `uv tool install ty` (Mason's registry lags behind PyPI releases)
+  local not_from_mason = { ty = true }
+  local ensure_installed = vim.tbl_filter(function(name) return not not_from_mason[name] end, vim.tbl_keys(servers or {}))
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
     -- LSPs enabled manually below via vim.lsp.enable
