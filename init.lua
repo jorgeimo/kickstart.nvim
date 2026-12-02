@@ -828,6 +828,16 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
+    -- LSPs enabled manually below via vim.lsp.enable
+    'html',
+    'cssls',
+    'jsonls',
+    -- Formatters (conform) and linters (nvim-lint)
+    'oxfmt',
+    'oxlint',
+    'ruff',
+    'djlint',
+    'latexindent',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
