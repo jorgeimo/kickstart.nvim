@@ -899,13 +899,30 @@ do
       -- python = { "isort", "black" },
       --
       -- You can use 'stop_after_first' to run the first available formatter from the list
-      javascript = { 'oxfmt', stop_after_first = true },
-      typescript = { 'oxfmt', stop_after_first = true },
-      htmlangular = { 'oxfmt', stop_after_first = true },
-      html = { 'oxfmt', 'djlint', stop_after_first = true },
+      -- prettier only runs when the project has it installed (see `formatters` below)
+      javascript = { 'prettier', 'oxfmt', stop_after_first = true },
+      javascriptreact = { 'prettier', 'oxfmt', stop_after_first = true },
+      typescript = { 'prettier', 'oxfmt', stop_after_first = true },
+      typescriptreact = { 'prettier', 'oxfmt', stop_after_first = true },
+      htmlangular = { 'prettier', 'oxfmt', stop_after_first = true },
+      html = { 'prettier', 'oxfmt', 'djlint', stop_after_first = true },
+      -- No oxfmt fallback for these: without prettier they fall back to LSP formatting
+      css = { 'prettier' },
+      scss = { 'prettier' },
+      json = { 'prettier' },
+      markdown = { 'prettier' },
       htmldjango = { 'djlint', stop_after_first = true },
       python = { 'ruff_fix', 'ruff_format', 'ruff_organize_imports' },
       tex = { 'latexindent' },
+    },
+    formatters = {
+      -- Only use prettier when the project has it installed locally
+      prettier = {
+        condition = function(_, ctx)
+          local root = vim.fs.root(ctx.dirname, 'node_modules')
+          return root ~= nil and vim.uv.fs_stat(root .. '/node_modules/.bin/prettier') ~= nil
+        end,
+      },
     },
   }
 
