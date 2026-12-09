@@ -821,9 +821,8 @@ do
   -- Translates between nvim-lspconfig server names and mason.nvim package names (e.g. lua_ls <-> lua-language-server)
   require('mason-lspconfig').setup {
     -- Automatically enable servers installed via :Mason / :MasonInstall, except:
-    --   basedpyright: replaced by ty (still installed, kept for switching back)
     --   ruff: used as a linter (nvim-lint) and formatter (conform), not as an LSP, to avoid duplicate diagnostics
-    automatic_enable = { exclude = { 'basedpyright', 'ruff' } },
+    automatic_enable = { exclude = { 'ruff' } },
   }
 
   -- Ensure the servers and tools above are installed
@@ -843,6 +842,15 @@ do
     'html',
     'cssls',
     'jsonls',
+    -- LSPs enabled automatically by mason-lspconfig
+    'ts_ls',
+    'angularls',
+    'emmet_language_server',
+    'texlab',
+    'jdtls',
+    -- Java test runner (neotest-java) and debugger
+    'java-test',
+    'java-debug-adapter',
     -- Formatters (conform) and linters (nvim-lint)
     'oxfmt',
     'oxlint',
