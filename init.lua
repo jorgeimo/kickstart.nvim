@@ -769,7 +769,7 @@ do
 
     djls = {
       cmd = { "djls", "serve" },
-      filetypes = {'htmldjango', 'html', 'python'},
+      filetypes = {'htmldjango', 'python'},
       root_markers = { 'pyproject.toml', 'manage.py', '.git' },
     },
 
@@ -858,6 +858,16 @@ do
     vim.lsp.enable(name)
   end
 
+  for _, name in ipairs { 'oxlint', 'oxfmt' } do
+    local default_root_dir = vim.lsp.config[name].root_dir
+    vim.lsp.config(name, {
+      root_dir = function(bufnr, on_dir)
+        if require('custom.utils').prefers_prettier(bufnr) then return end
+        default_root_dir(bufnr, on_dir)
+      end,
+    })
+  end
+
   vim.filetype.add({
     pattern = {
       ['.*/templates/.*%.html'] = 'htmldjango'
@@ -877,18 +887,7 @@ do
   vim.pack.add { gh 'stevearc/conform.nvim' }
   require('conform').setup {
     notify_on_error = false,
-    format_on_save = function(bufnr)
-      -- You can specify filetypes to autoformat on save here:
-      local enabled_filetypes = {
-        -- lua = true,
-        -- python = true,
-      }
-      if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
-      else
-        return nil
-      end
-    end,
+    format_on_save = { timeout_ms = 500 },
     default_format_opts = {
       lsp_format = 'fallback', -- Use external formatters if configured below, otherwise use LSP formatting. Set to `false` to disable LSP formatting entirely.
     },
@@ -916,12 +915,12 @@ do
       tex = { 'latexindent' },
     },
     formatters = {
-      -- Only use prettier when the project has it installed locally
+      -- Only use prettier when the project has it installed locally without oxfmt/oxlint
       prettier = {
-        condition = function(_, ctx)
-          local root = vim.fs.root(ctx.dirname, 'node_modules')
-          return root ~= nil and vim.uv.fs_stat(root .. '/node_modules/.bin/prettier') ~= nil
-        end,
+        condition = function(_, ctx) return require('custom.utils').prefers_prettier(ctx.dirname) end,
+      },
+      oxfmt = {
+        condition = function(_, ctx) return not require('custom.utils').prefers_prettier(ctx.dirname) end,
       },
     },
   }
