@@ -773,6 +773,15 @@ do
       root_markers = { 'pyproject.toml', 'manage.py', '.git' },
     },
 
+    -- Typst. Formats with its built-in typstyle (conform falls back to LSP formatting).
+    -- NOTE: don't set `on_attach` here, it would replace the one from nvim-lspconfig that creates the :LspTinymist* commands
+    tinymist = {
+      settings = {
+        formatterMode = 'typstyle',
+        exportPdf = 'onSave',
+      },
+    },
+
     stylua = {}, -- Used to format Lua code
 
     -- Special Lua Config, as recommended by neovim help docs
@@ -1117,6 +1126,7 @@ do
   require 'kickstart.plugins.neotest'
   require 'kickstart.plugins.oil'
   require 'kickstart.plugins.vimtex'
+  require 'kickstart.plugins.typst'
   require 'kickstart.plugins.maven'
   -- require 'kickstart.plugins.neo-tree'
 
