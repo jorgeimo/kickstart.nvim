@@ -782,6 +782,9 @@ do
       },
     },
 
+    -- Java language server (installed via `brew install jdtls`; see `not_from_mason` below).
+    jdtls = {},
+
     stylua = {}, -- Used to format Lua code
 
     -- Special Lua Config, as recommended by neovim help docs
@@ -843,7 +846,8 @@ do
   -- You can press `g?` for help in this menu.
   -- Servers installed outside Mason (found on $PATH instead)
   --   ty: `uv tool install ty` (Mason's registry lags behind PyPI releases)
-  local not_from_mason = { ty = true }
+  --   jdtls: `brew install jdtls` (Mason's registry snapshot URL 404s; Homebrew also bundles OpenJDK)
+  local not_from_mason = { ty = true, jdtls = true }
   local ensure_installed = vim.tbl_filter(function(name) return not not_from_mason[name] end, vim.tbl_keys(servers or {}))
   vim.list_extend(ensure_installed, {
     -- You can add other tools here that you want Mason to install
@@ -856,7 +860,6 @@ do
     'angularls',
     'emmet_language_server',
     'texlab',
-    'jdtls',
     -- Java test runner (neotest-java) and debugger
     'java-test',
     'java-debug-adapter',
